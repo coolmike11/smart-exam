@@ -1,0 +1,1142 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>SMART EXAM | ระบบสอบกลางภาคออนไลน์</title>
+  <link href="https://fonts.googleapis.com/css2?family=Prompt:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --primary: #ea580c;
+      --primary-hover: #c2410c;
+      --primary-soft: #fff7ed;
+      --dark: #0f172a;
+      --slate: #334155;
+      --muted: #64748b;
+      --bg: #f1f5f9;
+      --card: #ffffff;
+      --border: #e2e8f0;
+      --success: #16a34a;
+      --danger: #dc2626;
+    }
+    * { box-sizing: border-box; font-family: 'Prompt', system-ui, sans-serif; }
+    body { margin: 0; background: var(--bg); color: var(--dark); line-height: 1.5; }
+    .topbar { background: linear-gradient(135deg, var(--dark) 0%, #1e293b 100%); color: #fff; padding: 14px 20px; position: sticky; top: 0; z-index: 30; box-shadow: 0 2px 10px rgba(0,0,0,0.12); }
+    .topbar-inner { max-width: 960px; margin: 0 auto; display: flex; justify-content: space-between; align-items: center; }
+    .brand { display: flex; align-items: center; gap: 10px; font-weight: 700; font-size: 18px; }
+    .brand-badge { background: var(--primary); color: #fff; padding: 3px 9px; border-radius: 8px; font-size: 13px; }
+    .container { max-width: 960px; margin: 20px auto; padding: 0 16px 40px; }
+    .card { background: var(--card); border-radius: 16px; padding: 22px; box-shadow: 0 4px 20px rgba(15,23,42,0.05); border: 1px solid var(--border); margin-bottom: 18px; }
+    .hidden { display: none !important; }
+    .tabs { display: flex; gap: 8px; background: #e2e8f0; padding: 5px; border-radius: 12px; margin-bottom: 18px; }
+    .tabs button { flex: 1; border: none; background: transparent; padding: 10px; border-radius: 9px; font-weight: 600; color: var(--slate); cursor: pointer; transition: 0.2s; font-size: 14px; }
+    .tabs button.active { background: #fff; color: var(--primary); box-shadow: 0 2px 6px rgba(0,0,0,0.08); }
+    .sub-tabs { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 16px; }
+    .sub-tabs button { padding: 8px 14px; border-radius: 10px; border: 1px solid var(--border); background: #fff; font-weight: 500; cursor: pointer; font-size: 13px; }
+    .sub-tabs button.active { background: var(--primary); color: #fff; border-color: var(--primary); }
+    label { display: block; font-size: 13px; font-weight: 600; color: var(--slate); margin-bottom: 4px; }
+    input, select, textarea { width: 100%; padding: 10px 13px; border: 1px solid #cbd5e1; border-radius: 10px; margin-bottom: 12px; font-size: 14px; background: #fff; transition: 0.15s; }
+    input:focus, select:focus, textarea:focus { outline: none; border-color: var(--primary); box-shadow: 0 0 0 3px rgba(234,88,12,0.15); }
+    .btn { background: var(--primary); color: #fff; border: none; padding: 11px 18px; border-radius: 10px; font-weight: 600; cursor: pointer; font-size: 14px; transition: 0.15s; display: inline-flex; align-items: center; justify-content: center; gap: 6px; }
+    .btn:hover { background: var(--primary-hover); }
+    .btn-full { width: 100%; }
+    .btn-dark { background: var(--dark); color: #fff; }
+    .btn-outline { background: #fff; color: var(--slate); border: 1px solid #cbd5e1; }
+    .btn-outline:hover { background: #f8fafc; }
+    .btn-sm { padding: 6px 11px; font-size: 12px; border-radius: 8px; }
+    .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+    .grid-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; }
+    @media (max-width: 640px) { .grid-2, .grid-3 { grid-template-columns: 1fr; } }
+    .badge { display: inline-block; padding: 3px 10px; border-radius: 99px; font-size: 12px; font-weight: 600; }
+    .badge-pass { background: #dcfce7; color: #166534; }
+    .badge-fail { background: #fee2e2; color: #991b1b; }
+    .badge-warn { background: #fef3c7; color: #92400e; }
+    .badge-info { background: #e0f2fe; color: #075985; }
+    .alert { padding: 12px 15px; border-radius: 10px; font-size: 13px; margin-bottom: 14px; }
+    .alert-warn { background: #fffbeb; border: 1px solid #fde68a; color: #92400e; }
+    .alert-info { background: var(--primary-soft); border: 1px solid #fed7aa; color: #9a3412; }
+    .ann-card { border-left: 4px solid var(--primary); background: #fff; padding: 14px 16px; border-radius: 12px; margin-bottom: 12px; border-top: 1px solid var(--border); border-right: 1px solid var(--border); border-bottom: 1px solid var(--border); }
+    .ann-card img, .q-img { max-width: 100%; max-height: 260px; border-radius: 10px; margin-top: 8px; object-fit: contain; border: 1px solid var(--border); }
+    .sub-item { border: 1px solid var(--border); border-radius: 12px; padding: 15px; margin-bottom: 10px; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px; background: #fff; }
+    .exam-hud { position: sticky; top: 62px; z-index: 25; background: var(--dark); color: #fff; padding: 12px 18px; border-radius: 12px; display: flex; justify-content: space-between; align-items: center; margin-bottom: 16px; box-shadow: 0 6px 18px rgba(0,0,0,0.2); }
+    .q-box { background: #fff; border: 1px solid var(--border); border-radius: 14px; padding: 18px; margin-bottom: 14px; user-select: none; }
+    .opt-label { display: flex; align-items: center; gap: 10px; padding: 10px 12px; border: 1px solid var(--border); border-radius: 10px; margin-top: 8px; cursor: pointer; transition: 0.15s; }
+    .opt-label:hover { background: var(--primary-soft); border-color: #fdba74; }
+    .opt-label input { width: auto; margin: 0; accent-color: var(--primary); }
+    table { width: 100%; border-collapse: collapse; font-size: 13px; }
+    th, td { padding: 10px 8px; border-bottom: 1px solid var(--border); text-align: left; }
+    th { background: #f8fafc; font-weight: 600; color: var(--slate); }
+    .loader { position: fixed; inset: 0; background: rgba(15,23,42,0.55); display: flex; align-items: center; justify-content: center; z-index: 99; color: #fff; font-weight: 600; backdrop-filter: blur(2px); }
+  </style>
+</head>
+<body>
+
+<div id="globalLoader" class="loader hidden">กำลังประมวลผล...</div>
+
+<header class="topbar">
+  <div class="topbar-inner">
+    <div class="brand">
+      <span class="brand-badge">SMART EXAM</span>
+      <span>ระบบสอบกลางภาคออนไลน์</span>
+    </div>
+    <div id="userHeaderInfo" style="font-size:13px;"></div>
+  </div>
+</header>
+
+<div class="container">
+  <div id="lineAlert" class="alert alert-warn hidden">
+    ⚠️ กำลังเปิดผ่านเบราว์เซอร์ของ LINE ซึ่งอาจเด้งออกระหว่างสอบ แตะ <b>⋯</b> มุมขวาบน แล้วเลือก <b>เปิดในเบราว์เซอร์อื่น</b> (Chrome / Safari)
+  </div>
+
+  <!-- ประกาศหน้าเว็บ (แสดงเสมอในหน้าหลัก) -->
+  <div id="announcementSection">
+    <div id="announcementList"></div>
+  </div>
+
+  <!-- เลือกบทบาทหลัก -->
+  <div id="roleSwitcher" class="tabs">
+    <button id="btnRoleStu" class="active" onclick="setMainRole('student')">🎓 สำหรับนักเรียน</button>
+    <button id="btnRoleTch" onclick="setMainRole('teacher')">👨‍🏫 สำหรับครูผู้สอน</button>
+  </div>
+
+  <!-- ==================== 1. ส่วนของนักเรียน ==================== -->
+  <div id="studentSection">
+    <!-- ฟอร์มลงทะเบียน / เข้าสู่ระบบนักเรียน -->
+    <div id="stuAuthCard" class="card">
+      <div class="tabs">
+        <button id="stuTabLogin" class="active" onclick="toggleStuAuth('login')">เข้าสู่ระบบนักเรียน</button>
+        <button id="stuTabReg" onclick="toggleStuAuth('reg')">ลงทะเบียนครั้งแรก</button>
+      </div>
+
+      <div id="stuLoginForm">
+        <label>รหัสนักเรียน</label>
+        <input id="loginStuId" placeholder="กรอกรหัสนักเรียนของคุณ" />
+        <label>รหัสผ่าน</label>
+        <input id="loginStuPass" type="password" placeholder="กรอกรหัสผ่าน" />
+        <button class="btn btn-full" onclick="handleStuLogin()">เข้าสู่ระบบห้องสอบ</button>
+      </div>
+
+      <div id="stuRegForm" class="hidden">
+        <div class="alert alert-info">ระบบจะตรวจสอบไม่ให้รหัสนักเรียนหรือชื่อ-นามสกุลซ้ำ และจดจำการลงทะเบียนไว้ในเครื่องนี้</div>
+        <div class="grid-2">
+          <div>
+            <label>รหัสนักเรียน</label>
+            <input id="regStuId" placeholder="เช่น 12345" />
+          </div>
+          <div>
+            <label>ห้องเรียน</label>
+            <input id="regStuClass" placeholder="เช่น 4/1" />
+          </div>
+        </div>
+        <label>ชื่อ-นามสกุล (ใส่คำนำหน้า)</label>
+        <input id="regStuName" placeholder="เช่น นายรักเรียน เพียรศึกษา" />
+        <label>ตั้งรหัสผ่านเข้าสอบ</label>
+        <input id="regStuPass" type="password" placeholder="ตั้งรหัสผ่านอย่างน้อย 4 ตัวอักษร" />
+        <button class="btn btn-full" onclick="handleStuRegister()">ลงทะเบียนและเข้าสู่ระบบ</button>
+      </div>
+    </div>
+
+    <!-- หน้าเลือกรายวิชาสอบของนักเรียน -->
+    <div id="stuPortalCard" class="card hidden">
+      <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px; margin-bottom:14px;">
+        <div>
+          <h3 style="margin:0;" id="stuWelcomeName">ยินดีต้อนรับ</h3>
+          <small style="color:var(--muted);" id="stuWelcomeClass">ห้องเรียน</small>
+        </div>
+        <button class="btn btn-outline btn-sm" onclick="logoutStudent()">ออกจากระบบ</button>
+      </div>
+
+      <label>เลือกรายวิชาที่เปิดสอบสำหรับห้องของคุณ</label>
+      <div id="stuSubjectList"></div>
+      <div id="stuExamCheckMsg"></div>
+    </div>
+
+    <!-- ห้องทำข้อสอบ (จับเวลา + ป้องกันสลับหน้าจอ) -->
+    <div id="examRoomCard" class="hidden">
+      <div class="exam-hud">
+        <div>
+          <div style="font-weight:700; font-size:15px;" id="hudSubName">วิชา</div>
+          <div style="font-size:12px; color:#fbbf24;" id="hudSwitchInfo">สลับหน้าจอ: 0 / 2 ครั้ง</div>
+        </div>
+        <div style="text-align:right;">
+          <div style="font-size:20px; font-weight:700; color:#fb923c;" id="hudTimer">00:00</div>
+          <span class="badge badge-info" id="hudAttemptType">สอบปกติ</span>
+        </div>
+      </div>
+
+      <div id="examQuestionsBox"></div>
+      <button class="btn btn-full" style="padding:14px; font-size:16px;" onclick="confirmSubmitExam()">ส่งกระดาษคำตอบ</button>
+    </div>
+
+    <!-- หน้าสรุปผลสอบหลังส่ง -->
+    <div id="stuResultSummaryCard" class="card hidden" style="text-align:center;">
+      <h2 style="margin-top:0;">สรุปผลการสอบ</h2>
+      <div id="resBreakdownBox" style="background:#f8fafc; padding:16px; border-radius:12px; margin-bottom:14px;"></div>
+      <div id="resFeedbackList" style="text-align:left; margin-bottom:14px;"></div>
+      <button class="btn btn-dark" onclick="backToStudentPortal()">กลับหน้ารายวิชา</button>
+    </div>
+  </div>
+
+  <!-- ==================== 2. ส่วนของครูผู้สอน ==================== -->
+  <div id="teacherSection" class="hidden">
+    <!-- ล็อกอิน / สมัครบัญชีครู -->
+    <div id="tchAuthCard" class="card">
+      <div class="tabs">
+        <button id="tchTabLogin" class="active" onclick="toggleTchAuth('login')">เข้าสู่ระบบครูผู้สอน</button>
+        <button id="tchTabReg" onclick="toggleTchAuth('reg')">ลงทะเบียนครูใหม่</button>
+      </div>
+
+      <div id="tchLoginForm">
+        <label>ชื่อผู้ใช้ (Username)</label>
+        <input id="loginTchUser" placeholder="กรอกชื่อผู้ใช้" />
+        <label>รหัสผ่าน</label>
+        <input id="loginTchPass" type="password" placeholder="กรอกรหัสผ่าน" />
+        <button class="btn btn-full" onclick="handleTchLogin()">เข้าสู่ระบบจัดการ</button>
+      </div>
+
+      <div id="tchRegForm" class="hidden">
+        <label>ชื่อ-นามสกุลครูผู้สอน</label>
+        <input id="regTchName" placeholder="เช่น ครูพงศกร โอภาสเสรีผดุง" />
+        <div class="grid-2">
+          <div>
+            <label>ชื่อผู้ใช้ (Username)</label>
+            <input id="regTchUser" placeholder="ภาษาอังกฤษหรือตัวเลข" />
+          </div>
+          <div>
+            <label>รหัสผ่าน</label>
+            <input id="regTchPass" type="password" placeholder="ตั้งรหัสผ่าน" />
+          </div>
+        </div>
+        <label>Gemini API Key (ไม่บังคับ - ใส่ทีหลังได้ สำหรับให้ AI สร้างและตรวจข้อสอบ)</label>
+        <input id="regTchApiKey" placeholder="AIzaSy..." />
+        <button class="btn btn-full" onclick="handleTchRegister()">สร้างบัญชีครูผู้สอน</button>
+      </div>
+    </div>
+
+    <!-- แดชบอร์ดครูผู้สอน -->
+    <div id="tchDashboard" class="hidden">
+      <div class="card" style="padding:14px 18px; display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px;">
+        <div>
+          <strong id="tchWelcomeName">ครูผู้สอน</strong>
+          <span id="tchAiStatusBadge" class="badge badge-warn" style="margin-left:6px;">ยังไม่ตั้งค่า AI</span>
+        </div>
+        <div style="display:flex; gap:6px;">
+          <button class="btn btn-outline btn-sm" onclick="promptApiKey()">ตั้งค่า Gemini API Key</button>
+          <button class="btn btn-outline btn-sm" onclick="logoutTeacher()">ออกจากระบบ</button>
+        </div>
+      </div>
+
+      <div class="sub-tabs">
+        <button id="tNav1" class="active" onclick="setTchTab(1)">1. รายวิชา &amp; ห้องสอบ</button>
+        <button id="tNav2" onclick="setTchTab(2)">2. ออกข้อสอบ &amp; AI</button>
+        <button id="tNav3" onclick="setTchTab(3)">3. ผลสอบ &amp; ตรวจอัตนัย</button>
+        <button id="tNav4" onclick="setTchTab(4)">4. ประกาศหน้าเว็บ</button>
+      </div>
+
+      <!-- แท็บ 1: สร้างรายวิชา + กำหนดห้องเรียน + สอบแก้ -->
+      <div id="tPanel1" class="card">
+        <h3 style="margin-top:0;">สร้างรายวิชาสอบใหม่</h3>
+        <div class="grid-2">
+          <div>
+            <label>ชื่อรายวิชา</label>
+            <input id="subName" placeholder="เช่น ฟิสิกส์เพิ่มเติม ม.4" />
+          </div>
+          <div>
+            <label>ห้องเรียนที่สอบได้ (คั่นด้วยจุลภาค หรือพิมพ์ ALL)</label>
+            <input id="subRooms" placeholder="เช่น 4/1, 4/2, 4/3 หรือ ALL" value="ALL" />
+          </div>
+        </div>
+        <div class="grid-3">
+          <div>
+            <label>เกณฑ์คะแนนผ่าน</label>
+            <input id="subPass" type="number" value="10" />
+          </div>
+          <div>
+            <label>เวลาสอบ (นาที)</label>
+            <input id="subTime" type="number" value="40" />
+          </div>
+          <div>
+            <label>สลับจอได้สูงสุด (ครั้ง)</label>
+            <input id="subSwitch" type="number" value="2" />
+          </div>
+        </div>
+        <button class="btn" onclick="createSubject()">+ บันทึกรายวิชา</button>
+
+        <h3 style="margin-top:24px;">รายวิชาของคุณ</h3>
+        <div id="tchSubjectList"></div>
+      </div>
+
+      <!-- แท็บ 2: เพิ่มข้อสอบ (ปรนัย / อัตนัย / AI สร้างข้อสอบ) -->
+      <div id="tPanel2" class="card hidden">
+        <h3 style="margin-top:0;">จัดการข้อสอบรายวิชา</h3>
+        <label>เลือกรายวิชา</label>
+        <select id="qSubSelect" onchange="loadSubjectQuestions()"></select>
+
+        <!-- กล่อง AI สร้างข้อสอบ -->
+        <div class="alert alert-info">
+          <strong>✨ ผู้ช่วย AI สร้างข้อสอบอัตโนมัติ (ทั้งปรนัยและอัตนัย)</strong>
+          <div class="grid-2" style="margin-top:8px;">
+            <input id="aiTopic" placeholder="หัวข้อ/บทเรียน เช่น กฎการเคลื่อนที่ของนิวตัน" style="margin-bottom:6px;" />
+            <input id="aiGrade" placeholder="ระดับชั้น เช่น ม.4" style="margin-bottom:6px;" />
+          </div>
+          <div class="grid-3">
+            <input id="aiObjCnt" type="number" value="5" placeholder="จำนวนปรนัย (ข้อ)" style="margin-bottom:6px;" />
+            <input id="aiSubjCnt" type="number" value="2" placeholder="จำนวนอัตนัย (ข้อ)" style="margin-bottom:6px;" />
+            <button class="btn btn-dark" onclick="generateAiQuestions()">สร้างข้อสอบด้วย AI</button>
+          </div>
+        </div>
+
+        <!-- ฟอร์มเพิ่มข้อสอบเอง -->
+        <h4>เพิ่มข้อสอบด้วยตนเอง</h4>
+        <div class="grid-2">
+          <div>
+            <label>ประเภทข้อสอบ</label>
+            <select id="qTypeSelect" onchange="toggleQuestionTypeUI()">
+              <option value="objective">ปรนัย (4 ตัวเลือก)</option>
+              <option value="subjective">อัตนัย (เขียนตอบ / AI ช่วยตรวจ)</option>
+            </select>
+          </div>
+          <div>
+            <label>คะแนนข้อนี้</label>
+            <input id="qPoints" type="number" value="1" />
+          </div>
+        </div>
+        <label>โจทย์คำถาม</label>
+        <textarea id="qPrompt" rows="2" placeholder="พิมพ์คำถาม..."></textarea>
+        <label>ลิงก์รูปภาพประกอบโจทย์ (ถ้ามี)</label>
+        <input id="qImgUrl" placeholder="https://... (ไม่บังคับ)" />
+
+        <div id="objChoicesArea">
+          <div class="grid-2">
+            <input id="qOptA" placeholder="ตัวเลือก ก (A)" />
+            <input id="qOptB" placeholder="ตัวเลือก ข (B)" />
+            <input id="qOptC" placeholder="ตัวเลือก ค (C)" />
+            <input id="qOptD" placeholder="ตัวเลือก ง (D)" />
+          </div>
+          <label>เฉลยข้อที่ถูกต้อง</label>
+          <select id="qCorrectOpt">
+            <option value="A">ก (A)</option>
+            <option value="B">ข (B)</option>
+            <option value="C">ค (C)</option>
+            <option value="D">ง (D)</option>
+          </select>
+        </div>
+
+        <div id="subjRubricArea" class="hidden">
+          <label>แนวคำตอบ / เกณฑ์การให้คะแนน (สำหรับให้ AI ใช้ตรวจ)</label>
+          <textarea id="qSubjAnswer" rows="2" placeholder="ระบุประเด็นสำคัญที่นักเรียนต้องตอบเพื่อให้ได้คะแนนเต็ม..."></textarea>
+        </div>
+
+        <button class="btn" onclick="addManualQuestion()">บันทึกข้อสอบข้อนี้</button>
+
+        <h4 style="margin-top:22px;">รายการข้อสอบในวิชานี้ (<span id="qTotalCount">0</span> ข้อ)</h4>
+        <div id="questionBankList"></div>
+      </div>
+
+      <!-- แท็บ 3: สรุปผลสอบแยกปรนัย/อัตนัย + คัดลอกรายห้อง -->
+      <div id="tPanel3" class="card hidden">
+        <h3 style="margin-top:0;">สรุปผลคะแนนสอบ (แยกปรนัย / อัตนัย)</h3>
+        <div class="grid-2">
+          <div>
+            <label>เลือกรายวิชา</label>
+            <select id="resSubSelect" onchange="loadTeacherResults()"></select>
+          </div>
+          <div>
+            <label>กรองตามห้องเรียน</label>
+            <select id="resRoomSelect" onchange="renderResultTable()">
+              <option value="ALL">ทุกห้องเรียน</option>
+            </select>
+          </div>
+        </div>
+
+        <div id="resStatsBanner" class="alert alert-info">เลือกวิชาเพื่อดูสรุปผลสอบ</div>
+
+        <div style="display:flex; flex-wrap:wrap; gap:8px; margin-bottom:12px;">
+          <button class="btn btn-sm" onclick="runAiBatchGrade()">✨ สั่ง AI ตรวจข้อสอบอัตนัยที่ค้างอยู่</button>
+          <button class="btn btn-dark btn-sm" onclick="copyTableExcel()">📋 คัดลอกลง Excel / ปพ.5</button>
+          <button class="btn btn-outline btn-sm" onclick="copySummaryLine()">💬 คัดลอกสรุปส่ง LINE</button>
+        </div>
+
+        <div style="overflow-x:auto;">
+          <table>
+            <thead>
+              <tr>
+                <th>รหัส</th>
+                <th>ชื่อ-สกุล</th>
+                <th>ห้อง</th>
+                <th>ปรนัย</th>
+                <th>อัตนัย</th>
+                <th>รวม</th>
+                <th>ผลสอบ</th>
+                <th>รอบ</th>
+                <th>สลับจอ</th>
+              </tr>
+            </thead>
+            <tbody id="resTableBody"></tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- แท็บ 4: จัดการประกาศและรูปภาพหน้าเว็บ -->
+      <div id="tPanel4" class="card hidden">
+        <h3 style="margin-top:0;">เพิ่มประกาศ / แบนเนอร์หน้าเว็บ</h3>
+        <label>หัวข้อประกาศ</label>
+        <input id="annTitle" placeholder="เช่น กำหนดการสอบกลางภาค ภาคเรียนที่ 2" />
+        <label>รายละเอียด</label>
+        <textarea id="annContent" rows="3" placeholder="รายละเอียดข้อปฏิบัติในการสอบ..."></textarea>
+        <label>ลิงก์รูปภาพประกอบประกาศ (ถ้ามี)</label>
+        <input id="annImg" placeholder="https://..." />
+        <button class="btn" onclick="createAnnouncement()">เผยแพร่ประกาศ</button>
+
+        <h4 style="margin-top:20px;">ประกาศของคุณ</h4>
+        <div id="tchAnnList"></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+  const API_URL = 'วาง_WEB_APP_URL_ของคุณที่นี่';
+
+  let publicData = { announcements: [], subjects: [] };
+  let currentStudent = JSON.parse(localStorage.getItem('smart_exam_student') || 'null');
+  let currentTeacher = JSON.parse(localStorage.getItem('smart_exam_teacher') || 'null');
+  let tchCache = { subjects: [], announcements: [], results: [] };
+  let examSession = null;
+
+  if (/Line/i.test(navigator.userAgent)) {
+    document.getElementById('lineAlert').classList.remove('hidden');
+  }
+
+  function setLoading(show) {
+    document.getElementById('globalLoader').classList.toggle('hidden', !show);
+  }
+
+  async function apiGet(params) {
+    const qs = new URLSearchParams(params).toString();
+    const res = await fetch(`${API_URL}?${qs}`);
+    return res.json();
+  }
+
+  async function apiPost(payload) {
+    const res = await fetch(API_URL, {
+      method: 'POST',
+      body: JSON.stringify(payload)
+    });
+    return res.json();
+  }
+
+  async function bootApp() {
+    setLoading(true);
+    try {
+      const data = await apiGet({ action: 'initPublicData' });
+      if (data.ok) {
+        publicData = data;
+        renderAnnouncements();
+      }
+      if (currentStudent) {
+        showStudentPortal();
+      } else if (currentTeacher) {
+        setMainRole('teacher');
+        await showTeacherDashboard();
+      }
+    } catch (e) {
+      alert('ไม่สามารถเชื่อมต่อเซิร์ฟเวอร์ได้ กรุณาตรวจสอบ Web App URL');
+    } finally {
+      setLoading(false);
+    }
+  }
+
+  function renderAnnouncements() {
+    const box = document.getElementById('announcementList');
+    if (!publicData.announcements.length) {
+      box.innerHTML = '';
+      return;
+    }
+    box.innerHTML = publicData.announcements.map(a => `
+      <div class="ann-card">
+        <div style="display:flex; justify-content:space-between; align-items:center;">
+          <strong style="color:var(--primary); font-size:15px;">📢 ${a.title}</strong>
+          <small style="color:var(--muted);">${a.created_at}</small>
+        </div>
+        <div style="font-size:14px; margin-top:4px; white-space:pre-line;">${a.content}</div>
+        ${a.image_url ? `<img src="${a.image_url}" alt="ประกาศ" />` : ''}
+        <div style="font-size:12px; color:var(--muted); margin-top:6px;">โดย: ${a.teacher_name}</div>
+      </div>
+    `).join('');
+  }
+
+  function setMainRole(role) {
+    document.getElementById('btnRoleStu').classList.toggle('active', role === 'student');
+    document.getElementById('btnRoleTch').classList.toggle('active', role === 'teacher');
+    document.getElementById('studentSection').classList.toggle('hidden', role !== 'student');
+    document.getElementById('teacherSection').classList.toggle('hidden', role !== 'teacher');
+  }
+
+  // ==================== LOGIC นักเรียน ====================
+  function toggleStuAuth(mode) {
+    document.getElementById('stuTabLogin').classList.toggle('active', mode === 'login');
+    document.getElementById('stuTabReg').classList.toggle('active', mode === 'reg');
+    document.getElementById('stuLoginForm').classList.toggle('hidden', mode !== 'login');
+    document.getElementById('stuRegForm').classList.toggle('hidden', mode !== 'reg');
+  }
+
+  async function handleStuRegister() {
+    const payload = {
+      action: 'registerStudent',
+      student_id: document.getElementById('regStuId').value,
+      classroom: document.getElementById('regStuClass').value,
+      full_name: document.getElementById('regStuName').value,
+      password: document.getElementById('regStuPass').value
+    };
+    setLoading(true);
+    const res = await apiPost(payload);
+    setLoading(false);
+    if (!res.ok) return alert(res.message);
+    currentStudent = res.student;
+    localStorage.setItem('smart_exam_student', JSON.stringify(currentStudent));
+    showStudentPortal();
+  }
+
+  async function handleStuLogin() {
+    const payload = {
+      action: 'loginStudent',
+      student_id: document.getElementById('loginStuId').value,
+      password: document.getElementById('loginStuPass').value
+    };
+    setLoading(true);
+    const res = await apiPost(payload);
+    setLoading(false);
+    if (!res.ok) return alert(res.message);
+    currentStudent = res.student;
+    localStorage.setItem('smart_exam_student', JSON.stringify(currentStudent));
+    showStudentPortal();
+  }
+
+  function logoutStudent() {
+    localStorage.removeItem('smart_exam_student');
+    currentStudent = null;
+    document.getElementById('stuPortalCard').classList.add('hidden');
+    document.getElementById('stuAuthCard').classList.remove('hidden');
+    document.getElementById('userHeaderInfo').textContent = '';
+  }
+
+  function showStudentPortal() {
+    document.getElementById('stuAuthCard').classList.add('hidden');
+    document.getElementById('stuPortalCard').classList.remove('hidden');
+    document.getElementById('stuWelcomeName').textContent = `${currentStudent.full_name} (${currentStudent.student_id})`;
+    document.getElementById('stuWelcomeClass').textContent = `ห้องเรียน: ${currentStudent.classroom}`;
+    document.getElementById('userHeaderInfo').textContent = `👤 ${currentStudent.full_name}`;
+
+    const myRoom = currentStudent.classroom.trim().toLowerCase();
+    const availableSubs = publicData.subjects.filter(s => {
+      if (!s.is_open) return false;
+      if (s.classrooms.toUpperCase() === 'ALL') return true;
+      const rooms = s.classrooms.split(',').map(r => r.trim().toLowerCase());
+      return rooms.includes(myRoom);
+    });
+
+    const box = document.getElementById('stuSubjectList');
+    if (!availableSubs.length) {
+      box.innerHTML = `<div class="alert alert-warn">ยังไม่มีรายวิชาที่เปิดสอบสำหรับห้อง ${currentStudent.classroom} ในขณะนี้</div>`;
+      return;
+    }
+
+    box.innerHTML = availableSubs.map(s => `
+      <div class="sub-item">
+        <div>
+          <strong style="font-size:15px;">${s.subject_name}</strong><br/>
+          <small style="color:var(--muted);">ผู้สอน: ${s.teacher_name} | เวลา ${s.time_min} นาที | ผ่าน ${s.pass_score} คะแนน</small>
+        </div>
+        <button class="btn btn-sm" onclick="prepareExam('${s.subject_id}')">เข้าห้องสอบ</button>
+      </div>
+    `).join('');
+  }
+
+  async function prepareExam(subjectId) {
+    const sub = publicData.subjects.find(s => s.subject_id === subjectId);
+    setLoading(true);
+    const st = await apiGet({ action: 'checkStudentExamStatus', subject_id: subjectId, student_id: currentStudent.student_id });
+    setLoading(false);
+
+    const msgBox = document.getElementById('stuExamCheckMsg');
+    if (st.hasPassed) {
+      msgBox.innerHTML = `<div class="alert alert-info">✅ คุณสอบผ่านวิชา <b>${sub.subject_name}</b> แล้ว (${st.latest.total_score}/${st.latest.total_full} คะแนน)</div>`;
+      return;
+    }
+
+    let attemptType = 'สอบปกติ';
+    if (st.attemptCount > 0) {
+      if (!sub.allow_retest) {
+        msgBox.innerHTML = `<div class="alert alert-warn">❌ คุณส่งข้อสอบวิชานี้แล้ว (${st.latest.total_score}/${st.latest.total_full} คะแนน - ${st.latest.status}) ขณะนี้ยังไม่เปิดให้สอบแก้ตัว</div>`;
+        return;
+      }
+      attemptType = 'สอบแก้';
+    }
+
+    if (!confirm(`เริ่มทำข้อสอบวิชา "${sub.subject_name}" (${attemptType})\n- เวลาสอบ ${sub.time_min} นาที (หมดเวลาส่งทันที)\n- ห้ามสลับหน้าจอหรือเปิดแอปอื่นเกิน ${sub.max_switch} ครั้ง\n\nกดตกลงเพื่อเริ่มจับเวลา`)) return;
+
+    setLoading(true);
+    const qRes = await apiGet({ action: 'getExamQuestions', subject_id: subjectId });
+    setLoading(false);
+    if (!qRes.questions || !qRes.questions.length) return alert('วิชานี้ยังไม่มีข้อสอบ');
+
+    // สลับลำดับข้อสอบ
+    const shuffled = qRes.questions.sort(() => Math.random() - 0.5);
+    enterExamMode(sub, shuffled, attemptType);
+  }
+
+  function enterExamMode(sub, questions, attemptType) {
+    // ขอขยายเต็มจอเพื่อลดการเผลอแตะแถบด้านบน
+    try { if (document.documentElement.requestFullscreen) document.documentElement.requestFullscreen(); } catch (e) {}
+
+    document.getElementById('announcementSection').classList.add('hidden');
+    document.getElementById('roleSwitcher').classList.add('hidden');
+    document.getElementById('stuPortalCard').classList.add('hidden');
+    document.getElementById('examRoomCard').classList.remove('hidden');
+
+    document.getElementById('hudSubName').textContent = sub.subject_name;
+    document.getElementById('hudAttemptType').textContent = attemptType;
+
+    examSession = {
+      sub,
+      questions,
+      attemptType,
+      switches: 0,
+      submitted: false,
+      secondsLeft: sub.time_min * 60
+    };
+    updateSwitchHud();
+
+    document.getElementById('examQuestionsBox').innerHTML = questions.map((q, idx) => `
+      <div class="q-box" oncopy="return false" oncut="return false" oncontextmenu="return false">
+        <div style="font-weight:600;">ข้อที่ ${idx + 1}. ${q.question} <span class="badge badge-info">${q.score} คะแนน</span></div>
+        ${q.image_url ? `<img class="q-img" src="${q.image_url}" alt="ภาพประกอบโจทย์" />` : ''}
+        ${q.q_type === 'objective' ? `
+          <div style="margin-top:8px;">
+            ${['A','B','C','D'].map(opt => `
+              <label class="opt-label">
+                <input type="radio" name="ans_${q.q_id}" value="${opt}" />
+                <span>${q[opt.toLowerCase()]}</span>
+              </label>
+            `).join('')}
+          </div>
+        ` : `
+          <div style="margin-top:10px;">
+            <label>พิมพ์คำตอบอัตนัยของคุณ:</label>
+            <textarea name="subj_${q.q_id}" rows="4" placeholder="อธิบายคำตอบให้ชัดเจน..."></textarea>
+          </div>
+        `}
+      </div>
+    `).join('');
+
+    examSession.timer = setInterval(() => {
+      examSession.secondsLeft--;
+      const m = String(Math.floor(examSession.secondsLeft / 60)).padStart(2, '0');
+      const s = String(examSession.secondsLeft % 60).padStart(2, '0');
+      document.getElementById('hudTimer').textContent = `${m}:${s}`;
+      if (examSession.secondsLeft <= 0) {
+        finalizeExam('⏰ หมดเวลาทำข้อสอบ! ระบบส่งคำตอบและสรุปผลทันที');
+      }
+    }, 1000);
+
+    document.addEventListener('visibilitychange', onCheatingEvent);
+    window.addEventListener('blur', onCheatingEvent);
+    document.addEventListener('keydown', blockCheatKeys);
+  }
+
+  function blockCheatKeys(e) {
+    if ((e.ctrlKey || e.metaKey) && ['c','v','x','u','s','p'].includes(e.key.toLowerCase())) {
+      e.preventDefault();
+    }
+  }
+
+  function onCheatingEvent() {
+    if (!examSession || examSession.submitted) return;
+    if (document.hidden || !document.hasFocus()) {
+      examSession.switches++;
+      updateSwitchHud();
+      if (examSession.switches > examSession.sub.max_switch) {
+        finalizeExam('🚨 คุณสลับหน้าจอหรือเปิดแอปอื่นเกินจำนวนครั้งที่กำหนด ระบบบังคับส่งข้อสอบทันที!');
+      } else {
+        alert(`⚠️ คำเตือนครั้งที่ ${examSession.switches}/${examSession.sub.max_switch}\nห้ามสลับหน้าจอหรือเปิดแอปอื่นระหว่างสอบ หากเกินกำหนดระบบจะส่งข้อสอบทันที`);
+      }
+    }
+  }
+
+  function updateSwitchHud() {
+    document.getElementById('hudSwitchInfo').textContent = `สลับหน้าจอ/เปิดแอปอื่น: ${examSession.switches} / ${examSession.sub.max_switch} ครั้ง`;
+  }
+
+  function confirmSubmitExam() {
+    if (confirm('ยืนยันการส่งกระดาษคำตอบหรือไม่?')) finalizeExam();
+  }
+
+  async function finalizeExam(reasonMsg) {
+    if (!examSession || examSession.submitted) return;
+    examSession.submitted = true;
+    clearInterval(examSession.timer);
+    document.removeEventListener('visibilitychange', onCheatingEvent);
+    window.removeEventListener('blur', onCheatingEvent);
+    document.removeEventListener('keydown', blockCheatKeys);
+    try { if (document.fullscreenElement) document.exitFullscreen(); } catch (e) {}
+
+    if (reasonMsg) alert(reasonMsg);
+
+    const answers = {};
+    examSession.questions.forEach(q => {
+      if (q.q_type === 'objective') {
+        const el = document.querySelector(`input[name="ans_${q.q_id}"]:checked`);
+        if (el) answers[q.q_id] = el.value;
+      } else {
+        const ta = document.querySelector(`textarea[name="subj_${q.q_id}"]`);
+        if (ta) answers[q.q_id] = ta.value;
+      }
+    });
+
+    setLoading(true);
+    const res = await apiPost({
+      action: 'submitExam',
+      subject_id: examSession.sub.subject_id,
+      student_id: currentStudent.student_id,
+      student_name: currentStudent.full_name,
+      classroom: currentStudent.classroom,
+      attempt_type: examSession.attemptType,
+      switches: examSession.switches,
+      answers
+    });
+    setLoading(false);
+
+    document.getElementById('examRoomCard').classList.add('hidden');
+    document.getElementById('stuResultSummaryCard').classList.remove('hidden');
+
+    if (res.ok) {
+      const r = res.result;
+      document.getElementById('resBreakdownBox').innerHTML = `
+        <div style="font-size:32px; font-weight:700; color:var(--primary);">${r.totalScore} / ${r.totalFull} คะแนน</div>
+        <div style="margin:6px 0;">
+          <span class="badge ${r.status === 'ผ่าน' ? 'badge-pass' : 'badge-fail'}">${r.status} (เกณฑ์ ${r.passScore} คะแนน)</span>
+          <span class="badge badge-info">${r.aiStatus}</span>
+        </div>
+        <div style="font-size:13px; color:var(--slate); margin-top:8px;">
+          ปรนัย: <b>${r.objScore}/${r.objFull}</b> | อัตนัย: <b>${r.subjScore}/${r.subjFull}</b> | สลับหน้าจอ: ${examSession.switches} ครั้ง
+        </div>
+      `;
+
+      const fbKeys = Object.keys(r.aiFeedback || {});
+      document.getElementById('resFeedbackList').innerHTML = fbKeys.length
+        ? '<h4>ผลการตรวจอัตนัยโดย AI:</h4>' + fbKeys.map((k, i) => `
+            <div style="border:1px solid var(--border); padding:10px; border-radius:8px; margin-bottom:6px; font-size:13px;">
+              <strong>ข้ออัตนัยที่ ${i + 1}:</strong> ได้ <b>${r.aiFeedback[k].score}/${r.aiFeedback[k].max}</b> คะแนน<br/>
+              <span style="color:var(--muted);">ความเห็น: ${r.aiFeedback[k].feedback}</span>
+            </div>
+          `).join('')
+        : '';
+    }
+  }
+
+  function backToStudentPortal() {
+    document.getElementById('stuResultSummaryCard').classList.add('hidden');
+    document.getElementById('announcementSection').classList.remove('hidden');
+    document.getElementById('roleSwitcher').classList.remove('hidden');
+    showStudentPortal();
+  }
+
+  // ==================== LOGIC ครูผู้สอน ====================
+  function toggleTchAuth(mode) {
+    document.getElementById('tchTabLogin').classList.toggle('active', mode === 'login');
+    document.getElementById('tchTabReg').classList.toggle('active', mode === 'reg');
+    document.getElementById('tchLoginForm').classList.toggle('hidden', mode !== 'login');
+    document.getElementById('tchRegForm').classList.toggle('hidden', mode !== 'reg');
+  }
+
+  async function handleTchRegister() {
+    const payload = {
+      action: 'registerTeacher',
+      full_name: document.getElementById('regTchName').value,
+      username: document.getElementById('regTchUser').value,
+      password: document.getElementById('regTchPass').value,
+      gemini_api_key: document.getElementById('regTchApiKey').value
+    };
+    setLoading(true);
+    const res = await apiPost(payload);
+    setLoading(false);
+    if (!res.ok) return alert(res.message);
+    currentTeacher = { ...res.teacher, password: payload.password };
+    localStorage.setItem('smart_exam_teacher', JSON.stringify(currentTeacher));
+    await showTeacherDashboard();
+  }
+
+  async function handleTchLogin() {
+    const password = document.getElementById('loginTchPass').value;
+    setLoading(true);
+    const res = await apiPost({
+      action: 'loginTeacher',
+      username: document.getElementById('loginTchUser').value,
+      password
+    });
+    setLoading(false);
+    if (!res.ok) return alert(res.message);
+    currentTeacher = { ...res.teacher, password };
+    localStorage.setItem('smart_exam_teacher', JSON.stringify(currentTeacher));
+    await showTeacherDashboard();
+  }
+
+  function logoutTeacher() {
+    localStorage.removeItem('smart_exam_teacher');
+    currentTeacher = null;
+    document.getElementById('tchDashboard').classList.add('hidden');
+    document.getElementById('tchAuthCard').classList.remove('hidden');
+    document.getElementById('userHeaderInfo').textContent = '';
+  }
+
+  async function showTeacherDashboard() {
+    document.getElementById('tchAuthCard').classList.add('hidden');
+    document.getElementById('tchDashboard').classList.remove('hidden');
+    document.getElementById('tchWelcomeName').textContent = currentTeacher.full_name;
+    document.getElementById('userHeaderInfo').textContent = `👨‍🏫 ${currentTeacher.full_name}`;
+
+    const badge = document.getElementById('tchAiStatusBadge');
+    if (currentTeacher.has_api_key) {
+      badge.className = 'badge badge-pass';
+      badge.textContent = '✨ AI พร้อมใช้งาน';
+    } else {
+      badge.className = 'badge badge-warn';
+      badge.textContent = 'ยังไม่ใส่ Gemini API Key';
+    }
+
+    const data = await apiPost({
+      action: 'getTeacherData',
+      teacher_id: currentTeacher.teacher_id,
+      password: currentTeacher.password
+    });
+    if (data.ok) {
+      tchCache.subjects = data.subjects;
+      tchCache.announcements = data.announcements;
+      renderTeacherSubjects();
+      renderTeacherAnnouncements();
+    }
+  }
+
+  async function promptApiKey() {
+    const key = prompt('วาง Gemini API Key ของคุณ (รับฟรีได้ที่ Google AI Studio):');
+    if (key === null) return;
+    setLoading(true);
+    const res = await apiPost({
+      action: 'updateApiKey',
+      teacher_id: currentTeacher.teacher_id,
+      password: currentTeacher.password,
+      gemini_api_key: key
+    });
+    setLoading(false);
+    if (res.ok) {
+      currentTeacher.has_api_key = Boolean(key.trim());
+      localStorage.setItem('smart_exam_teacher', JSON.stringify(currentTeacher));
+      await showTeacherDashboard();
+      alert('บันทึก API Key เรียบร้อย');
+    }
+  }
+
+  function setTchTab(n) {
+    [1,2,3,4].forEach(i => {
+      document.getElementById(`tNav${i}`).classList.toggle('active', i === n);
+      document.getElementById(`tPanel${i}`).classList.toggle('hidden', i !== n);
+    });
+    if (n === 2) loadSubjectQuestions();
+    if (n === 3) loadTeacherResults();
+  }
+
+  function renderTeacherSubjects() {
+    const listBox = document.getElementById('tchSubjectList');
+    const opts = tchCache.subjects.map(s => `<option value="${s.subject_id}">${s.subject_name} (ห้อง: ${s.classrooms})</option>`).join('');
+    document.getElementById('qSubSelect').innerHTML = opts;
+    document.getElementById('resSubSelect').innerHTML = opts;
+
+    if (!tchCache.subjects.length) {
+      listBox.innerHTML = '<div class="alert alert-warn">คุณยังไม่มีรายวิชา กรุณาสร้างรายวิชาด้านบน</div>';
+      return;
+    }
+
+    listBox.innerHTML = tchCache.subjects.map(s => `
+      <div class="sub-item">
+        <div>
+          <strong>${s.subject_name}</strong> <span class="badge badge-info">${s.q_count} ข้อ</span><br/>
+          <small style="color:var(--muted);">ห้องสอบ: <b>${s.classrooms}</b> | ผ่าน ${s.pass_score} คะแนน | เวลา ${s.time_min} นาที | สลับจอ ${s.max_switch} ครั้ง</small>
+        </div>
+        <div style="display:flex; gap:6px; flex-wrap:wrap;">
+          <button class="btn btn-outline btn-sm" onclick="toggleSubjectState('${s.subject_id}','is_open',${!s.is_open})">${s.is_open ? '🟢 เปิดสอบอยู่' : '🔴 ปิดสอบ'}</button>
+          <button class="btn btn-outline btn-sm" onclick="toggleSubjectState('${s.subject_id}','allow_retest',${!s.allow_retest})">${s.allow_retest ? '🟠 เปิดสอบแก้' : '⚪ ปิดสอบแก้'}</button>
+        </div>
+      </div>
+    `).join('');
+  }
+
+  async function createSubject() {
+    const name = document.getElementById('subName').value.trim();
+    if (!name) return alert('กรุณากรอกชื่อรายวิชา');
+    setLoading(true);
+    const res = await apiPost({
+      action: 'addSubject',
+      teacher_id: currentTeacher.teacher_id,
+      password: currentTeacher.password,
+      subject_name: name,
+      classrooms: document.getElementById('subRooms').value,
+      pass_score: document.getElementById('subPass').value,
+      time_min: document.getElementById('subTime').value,
+      max_switch: document.getElementById('subSwitch').value
+    });
+    setLoading(false);
+    if (res.ok) {
+      document.getElementById('subName').value = '';
+      await showTeacherDashboard();
+      alert('สร้างรายวิชาสำเร็จ');
+    }
+  }
+
+  async function toggleSubjectState(subjectId, field, value) {
+    setLoading(true);
+    await apiPost({
+      action: 'toggleSubject',
+      teacher_id: currentTeacher.teacher_id,
+      password: currentTeacher.password,
+      subject_id: subjectId,
+      field,
+      value
+    });
+    await showTeacherDashboard();
+    setLoading(false);
+  }
+
+  function toggleQuestionTypeUI() {
+    const isObj = document.getElementById('qTypeSelect').value === 'objective';
+    document.getElementById('objChoicesArea').classList.toggle('hidden', !isObj);
+    document.getElementById('subjRubricArea').classList.toggle('hidden', isObj);
+    document.getElementById('qPoints').value = isObj ? 1 : 5;
+  }
+
+  async function loadSubjectQuestions() {
+    const subId = document.getElementById('qSubSelect').value;
+    if (!subId) return;
+    setLoading(true);
+    const res = await apiPost({
+      action: 'getSubjectQuestions',
+      teacher_id: currentTeacher.teacher_id,
+      password: currentTeacher.password,
+      subject_id: subId
+    });
+    setLoading(false);
+    if (!res.ok) return;
+
+    document.getElementById('qTotalCount').textContent = res.questions.length;
+    document.getElementById('questionBankList').innerHTML = res.questions.map((q, i) => `
+      <div style="border:1px solid var(--border); padding:12px; border-radius:10px; margin-bottom:8px; font-size:13px;">
+        <div style="display:flex; justify-content:space-between; gap:8px;">
+          <div>
+            <span class="badge ${q.q_type === 'objective' ? 'badge-info' : 'badge-warn'}">${q.q_type === 'objective' ? 'ปรนัย' : 'อัตนัย'} (${q.score} คะแนน)</span>
+            <strong style="margin-left:6px;">ข้อ ${i + 1}:</strong> ${q.question}
+          </div>
+          <button class="btn btn-outline btn-sm" onclick="removeQuestion('${q.q_id}')">ลบ</button>
+        </div>
+        <div style="color:var(--success); margin-top:4px;">เฉลย/เกณฑ์: ${q.answer}</div>
+      </div>
+    `).join('');
+  }
+
+  async function addManualQuestion() {
+    const subId = document.getElementById('qSubSelect').value;
+    const qType = document.getElementById('qTypeSelect').value;
+    const question = document.getElementById('qPrompt').value.trim();
+    if (!subId || !question) return alert('กรุณาเลือกวิชาและพิมพ์โจทย์คำถาม');
+
+    setLoading(true);
+    const res = await apiPost({
+      action: 'addQuestion',
+      teacher_id: currentTeacher.teacher_id,
+      password: currentTeacher.password,
+      subject_id: subId,
+      q_type: qType,
+      question,
+      image_url: document.getElementById('qImgUrl').value,
+      a: document.getElementById('qOptA').value,
+      b: document.getElementById('qOptB').value,
+      c: document.getElementById('qOptC').value,
+      d: document.getElementById('qOptD').value,
+      answer: qType === 'objective' ? document.getElementById('qCorrectOpt').value : document.getElementById('qSubjAnswer').value,
+      score: document.getElementById('qPoints').value
+    });
+    setLoading(false);
+    if (res.ok) {
+      ['qPrompt','qImgUrl','qOptA','qOptB','qOptC','qOptD','qSubjAnswer'].forEach(id => document.getElementById(id).value = '');
+      await loadSubjectQuestions();
+      await showTeacherDashboard();
+    }
+  }
+
+  async function removeQuestion(qId) {
+    if (!confirm('ลบข้อสอบข้อนี้ใช่หรือไม่?')) return;
+    setLoading(true);
+    await apiPost({ action: 'deleteQuestion', teacher_id: currentTeacher.teacher_id, password: currentTeacher.password, q_id: qId });
+    await loadSubjectQuestions();
+    setLoading(false);
+  }
+
+  async function generateAiQuestions() {
+    const subEl = document.getElementById('qSubSelect');
+    const subId = subEl.value;
+    const subName = subEl.selectedOptions[0]?.text || '';
+    const topic = document.getElementById('aiTopic').value.trim();
+    if (!subId || !topic) return alert('กรุณากรอกหัวข้อ/บทเรียนที่ต้องการให้ AI ออกข้อสอบ');
+
+    setLoading(true);
+    const res = await apiPost({
+      action: 'aiGenerateQuestions',
+      teacher_id: currentTeacher.teacher_id,
+      password: currentTeacher.password,
+      subject_id: subId,
+      subject_name: subName,
+      topic,
+      grade_level: document.getElementById('aiGrade').value,
+      obj_count: document.getElementById('aiObjCnt').value,
+      subj_count: document.getElementById('aiSubjCnt').value
+    });
+    setLoading(false);
+    if (!res.ok) return alert(res.message);
+    alert(`✨ AI สร้างข้อสอบเพิ่มสำเร็จจำนวน ${res.count} ข้อ`);
+    await loadSubjectQuestions();
+    await showTeacherDashboard();
+  }
+
+  // --- สรุปผลสอบ & คัดลอกรายห้อง ---
+  async function loadTeacherResults() {
+    const subId = document.getElementById('resSubSelect').value;
+    if (!subId) return;
+    setLoading(true);
+    const res = await apiPost({
+      action: 'getTeacherResults',
+      teacher_id: currentTeacher.teacher_id,
+      password: currentTeacher.password,
+      subject_id: subId
+    });
+    setLoading(false);
+    if (!res.ok) return;
+
+    tchCache.results = res.results;
+    const rooms = [...new Set(tchCache.results.map(r => r.classroom))].sort();
+    document.getElementById('resRoomSelect').innerHTML =
+      '<option value="ALL">ทุกห้องเรียน</option>' +
+      rooms.map(rm => `<option value="${rm}">ห้อง ${rm}</option>`).join('');
+    renderResultTable();
+  }
+
+  function getFilteredResults() {
+    const rm = document.getElementById('resRoomSelect').value;
+    const list = rm === 'ALL' ? tchCache.results : tchCache.results.filter(r => r.classroom === rm);
+    return list.sort((a, b) => a.classroom.localeCompare(b.classroom) || a.student_id.localeCompare(b.student_id));
+  }
+
+  function renderResultTable() {
+    const list = getFilteredResults();
+    const passed = list.filter(r => r.status === 'ผ่าน').length;
+    const pendingAi = list.filter(r => r.ai_status === 'รอตรวจอัตนัย').length;
+    const avg = list.length ? (list.reduce((s, r) => s + r.total_score, 0) / list.length).toFixed(2) : 0;
+
+    document.getElementById('resStatsBanner').innerHTML =
+      `ทั้งหมด <b>${list.length}</b> คน | ผ่าน <b>${passed}</b> คน | ไม่ผ่าน <b>${list.length - passed}</b> คน | เฉลี่ย <b>${avg}</b> คะแนน` +
+      (pendingAi > 0 ? ` | <span style="color:#dc2626;">รอตรวจอัตนัย ${pendingAi} คน</span>` : '');
+
+    document.getElementById('resTableBody').innerHTML = list.map(r => `
+      <tr>
+        <td>${r.student_id}</td>
+        <td>${r.student_name}</td>
+        <td>${r.classroom}</td>
+        <td>${r.obj_score}/${r.obj_full}</td>
+        <td>${r.subj_score}/${r.subj_full} ${r.ai_status === 'รอตรวจอัตนัย' ? '⏳' : ''}</td>
+        <td><strong>${r.total_score}/${r.total_full}</strong></td>
+        <td><span class="badge ${r.status === 'ผ่าน' ? 'badge-pass' : 'badge-fail'}">${r.status}</span></td>
+        <td>${r.attempt_type}</td>
+        <td>${r.switches}</td>
+      </tr>
+    `).join('');
+  }
+
+  async function runAiBatchGrade() {
+    const subId = document.getElementById('resSubSelect').value;
+    if (!subId) return;
+    setLoading(true);
+    const res = await apiPost({
+      action: 'aiGradeSubjective',
+      teacher_id: currentTeacher.teacher_id,
+      password: currentTeacher.password,
+      subject_id: subId
+    });
+    setLoading(false);
+    if (!res.ok) return alert(res.message);
+    alert(`✨ AI ตรวจข้อสอบอัตนัยเรียบร้อยจำนวน ${res.updatedCount} รายการ`);
+    await loadTeacherResults();
+  }
+
+  function copyTableExcel() {
+    const list = getFilteredResults();
+    const header = 'รหัสนักเรียน\tชื่อ-นามสกุล\tห้อง\tคะแนนปรนัย\tคะแนนอัตนัย\tคะแนนรวม\tคะแนนเต็ม\tสถานะ\tประเภทการสอบ';
+    const rows = list.map(r => `${r.student_id}\t${r.student_name}\t${r.classroom}\t${r.obj_score}\t${r.subj_score}\t${r.total_score}\t${r.total_full}\t${r.status}\t${r.attempt_type}`);
+    navigator.clipboard.writeText([header, ...rows].join('\n'));
+    alert('คัดลอกตารางคะแนนเรียบร้อย (สามารถกด Ctrl+V วางลงใน Excel / Google Sheets ได้ทันที)');
+  }
+
+  function copySummaryLine() {
+    const subName = document.getElementById('resSubSelect').selectedOptions[0]?.text || '';
+    const rm = document.getElementById('resRoomSelect').value;
+    const list = getFilteredResults();
+    const lines = [
+      `📊 สรุปผลสอบ: ${subName} (${rm === 'ALL' ? 'ทุกห้อง' : 'ห้อง ' + rm})`,
+      ...list.map(r => `- ${r.student_id} ${r.student_name} (${r.classroom}): ปรนัย ${r.obj_score} + อัตนัย ${r.subj_score} = ${r.total_score}/${r.total_full} [${r.status}]`)
+    ];
+    navigator.clipboard.writeText(lines.join('\n'));
+    alert('คัดลอกสรุปผลสอบสำหรับส่งใน LINE เรียบร้อย');
+  }
+
+  // --- ประกาศหน้าเว็บ ---
+  function renderTeacherAnnouncements() {
+    document.getElementById('tchAnnList').innerHTML = tchCache.announcements.map(a => `
+      <div class="sub-item">
+        <div><strong>${a.title}</strong><br/><small style="color:var(--muted);">${a.content}</small></div>
+        <button class="btn btn-outline btn-sm" onclick="removeAnnouncement('${a.ann_id}')">ลบประกาศ</button>
+      </div>
+    `).join('');
+  }
+
+  async function createAnnouncement() {
+    const title = document.getElementById('annTitle').value.trim();
+    const content = document.getElementById('annContent').value.trim();
+    if (!title || !content) return alert('กรุณากรอกหัวข้อและรายละเอียดประกาศ');
+    setLoading(true);
+    const res = await apiPost({
+      action: 'addAnnouncement',
+      teacher_id: currentTeacher.teacher_id,
+      password: currentTeacher.password,
+      title,
+      content,
+      image_url: document.getElementById('annImg').value
+    });
+    setLoading(false);
+    if (res.ok) {
+      ['annTitle','annContent','annImg'].forEach(id => document.getElementById(id).value = '');
+      await showTeacherDashboard();
+      const pub = await apiGet({ action: 'initPublicData' });
+      if (pub.ok) { publicData = pub; renderAnnouncements(); }
+    }
+  }
+
+  async function removeAnnouncement(annId) {
+    setLoading(true);
+    await apiPost({ action: 'deleteAnnouncement', teacher_id: currentTeacher.teacher_id, password: currentTeacher.password, ann_id: annId });
+    await showTeacherDashboard();
+    const pub = await apiGet({ action: 'initPublicData' });
+    if (pub.ok) { publicData = pub; renderAnnouncements(); }
+    setLoading(false);
+  }
+
+  bootApp();
+</script>
+</body>
+</html>
